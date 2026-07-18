@@ -1,0 +1,217 @@
+# ==============================
+# Exploratory Data Analysis (EDA)
+# ==============================
+
+# Import Libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Display Settings
+pd.set_option('display.max_columns', None)
+sns.set(style="whitegrid")
+
+# Load Dataset
+df = pd.read_csv("your_dataset.csv")   # Replace with your dataset name
+
+# ------------------------------------
+# 1. Ask Meaningful Questions
+# ------------------------------------
+print("="*70)
+print("MEANINGFUL QUESTIONS")
+print("="*70)
+questions = [
+    "1. How many rows and columns are in the dataset?",
+    "2. What are the data types of each feature?",
+    "3. Are there missing values?",
+    "4. Are there duplicate records?",
+    "5. Which variables are numerical and categorical?",
+    "6. What are the distributions of numerical variables?",
+    "7. Are there any outliers?",
+    "8. Which features are strongly correlated?",
+    "9. Are there unusual patterns or anomalies?",
+    "10. Which variables may require preprocessing?"
+]
+for q in questions:
+    print(q)
+
+# ------------------------------------
+# 2. Explore Data Structure
+# ------------------------------------
+print("\n" + "="*70)
+print("DATASET STRUCTURE")
+print("="*70)
+
+print("\nFirst 5 Rows:")
+print(df.head())
+
+print("\nLast 5 Rows:")
+print(df.tail())
+
+print("\nDataset Shape:")
+print(df.shape)
+
+print("\nColumn Names:")
+print(df.columns.tolist())
+
+print("\nData Types:")
+print(df.dtypes)
+
+print("\nDataset Info:")
+print(df.info())
+
+# ------------------------------------
+# 3. Summary Statistics
+# ------------------------------------
+print("\n" + "="*70)
+print("SUMMARY STATISTICS")
+print("="*70)
+
+print(df.describe(include='all'))
+
+# ------------------------------------
+# 4. Missing Values
+# ------------------------------------
+print("\n" + "="*70)
+print("MISSING VALUES")
+print("="*70)
+
+missing = df.isnull().sum()
+print(missing)
+
+plt.figure(figsize=(10,5))
+sns.heatmap(df.isnull(), cbar=False, cmap="viridis")
+plt.title("Missing Values Heatmap")
+plt.show()
+
+# ------------------------------------
+# 5. Duplicate Values
+# ------------------------------------
+print("\n" + "="*70)
+print("DUPLICATE RECORDS")
+print("="*70)
+
+duplicates = df.duplicated().sum()
+print("Duplicate Rows:", duplicates)
+
+# ------------------------------------
+# 6. Unique Values
+# ------------------------------------
+print("\n" + "="*70)
+print("UNIQUE VALUES")
+print("="*70)
+
+for col in df.columns:
+    print(f"{col}: {df[col].nunique()} unique values")
+
+# ------------------------------------
+# 7. Numerical & Categorical Columns
+# ------------------------------------
+numeric_cols = df.select_dtypes(include=np.number).columns
+categorical_cols = df.select_dtypes(exclude=np.number).columns
+
+print("\nNumerical Columns:")
+print(list(numeric_cols))
+
+print("\nCategorical Columns:")
+print(list(categorical_cols))
+
+# ------------------------------------
+# 8. Distribution of Numerical Features
+# ------------------------------------
+print("\nGenerating Histograms...")
+
+df[numeric_cols].hist(figsize=(15,10), bins=20)
+plt.suptitle("Histograms")
+plt.show()
+
+# ------------------------------------
+# 9. Boxplots for Outlier Detection
+# ------------------------------------
+print("\nGenerating Boxplots...")
+
+for col in numeric_cols:
+    plt.figure(figsize=(6,3))
+    sns.boxplot(x=df[col])
+    plt.title(f"Boxplot of {col}")
+    plt.show()
+
+# ------------------------------------
+# 10. Correlation Analysis
+# ------------------------------------
+if len(numeric_cols) > 1:
+    print("\nCorrelation Matrix:")
+    corr = df[numeric_cols].corr()
+    print(corr)
+
+    plt.figure(figsize=(10,8))
+    sns.heatmap(corr, annot=True, cmap="coolwarm", fmt=".2f")
+    plt.title("Correlation Heatmap")
+    plt.show()
+
+# ------------------------------------
+# 11. Pairplot
+# ------------------------------------
+if len(numeric_cols) > 1:
+    sns.pairplot(df[numeric_cols])
+    plt.show()
+
+# ------------------------------------
+# 12. Outlier Detection (IQR Method)
+# ------------------------------------
+print("\n" + "="*70)
+print("OUTLIER DETECTION")
+print("="*70)
+
+for col in numeric_cols:
+    Q1 = df[col].quantile(0.25)
+    Q3 = df[col].quantile(0.75)
+    IQR = Q3 - Q1
+
+    lower = Q1 - 1.5 * IQR
+    upper = Q3 + 1.5 * IQR
+
+    outliers = df[(df[col] < lower) | (df[col] > upper)]
+
+    print(f"{col}: {len(outliers)} outliers")
+
+# ------------------------------------
+# 13. Value Counts for Categorical Data
+# ------------------------------------
+print("\n" + "="*70)
+print("CATEGORICAL FEATURE ANALYSIS")
+print("="*70)
+
+for col in categorical_cols:
+    print(f"\n{col}")
+    print(df[col].value_counts())
+
+    plt.figure(figsize=(8,4))
+    sns.countplot(y=df[col], order=df[col].value_counts().index)
+    plt.title(f"Count Plot - {col}")
+    plt.show()
+
+# ------------------------------------
+# 14. Skewness
+# ------------------------------------
+print("\n" + "="*70)
+print("SKEWNESS")
+print("="*70)
+
+if len(numeric_cols) > 0:
+    print(df[numeric_cols].skew())
+
+# ------------------------------------
+# 15. Detect Potential Data Issues
+# ------------------------------------
+print("\n" + "="*70)
+print("POTENTIAL DATA ISSUES")
+print("="*70)
+
+print(f"Missing Values      : {df.isnull().sum().sum()}")
+print(f"Duplicate Rows      : {df.duplicated().sum()}")
+print(f"Total Rows          : {df.shape[0]}")
+print(f"Total Columns       : {df.shape[1]}")
+
+
