@@ -1,0 +1,29 @@
+import requests
+from bs4 import BeautifulSoup
+
+# Website URL
+url = "https://example.com"
+
+# Send HTTP request
+response = requests.get(url)
+
+# Check if request was successful
+if response.status_code == 200:
+    # Parse HTML
+    soup = BeautifulSoup(response.text, "html.parser")
+
+    # Extract page title
+    print("Page Title:", soup.title.text)
+
+    # Extract all headings (h1)
+    print("\nHeadings:")
+    for heading in soup.find_all("h1"):
+        print(heading.get_text(strip=True))
+
+    # Extract all links
+    print("\nLinks:")
+    for link in soup.find_all("a"):
+        href = link.get("href")
+        print(href)
+else:
+    print("Failed to retrieve the webpage.")
